@@ -1,8 +1,4 @@
-target/
-state.properties
-tokens.properties
+node_modules/
+state.json
 .env
-*.iml
 .idea/
-build/
-lib/

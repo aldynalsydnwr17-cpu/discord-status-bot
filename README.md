@@ -1,6 +1,6 @@
 # Status Bot
 
-بوت ديسكورد بجافا (JDA):
+بوت ديسكورد بجافا سكريبت (Node.js + discord.js):
 
 - `/status` يغيّر حالة البوت مع عدّاد مدة بيزيد كل دقيقة.
 - `/app` يرد برابط تنزيل التطبيق.
@@ -8,9 +8,11 @@
 ## التشغيل
 
 ```
-mvn package
-DISCORD_TOKEN=توكن_البوت APP_URL=رابط_التطبيق java -jar target/status-bot-1.0.jar
+npm install
+DISCORD_TOKEN=توكن_البوت APP_URL=رابط_التطبيق npm start
 ```
+
+محتاج Node.js نسخة 18 أو أحدث.
 
 متغيرات البيئة:
 
