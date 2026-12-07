@@ -1,0 +1,8 @@
+target/
+state.properties
+tokens.properties
+.env
+*.iml
+.idea/
+build/
+lib/
