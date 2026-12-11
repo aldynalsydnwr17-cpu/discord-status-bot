@@ -167,7 +167,12 @@ client.on('interactionCreate', async (interaction) => {
       const u = interaction.options.getUser('user', true);
       const days = interaction.options.getInteger('days');
       const e = premium.grant(u.id, days, interaction.user.id);
-      await reply(`تم: <@${u.id}> بقى بريميوم (${fmt(e.until)}).`);
+      const code = premium.makeCode(u.id, e.until);
+      if (!code) {
+        await reply(`تم إعطاء <@${u.id}> البريميوم (${fmt(e.until)})، بس مفيش كود لأن مفتاح التوقيع PREMIUM_PRIVATE_KEY مش متظبط على الاستضافة.`);
+      } else {
+        await reply(`تم إعطاء <@${u.id}> البريميوم بنجاح (${fmt(e.until)}).\n\nابعت له الكود ده، وهو يكتبه في التطبيق: الإعدادات ← Premium ← كود التفعيل:\n\`\`\`${code}\`\`\`\nالكود شغال لحسابه بس.`);
+      }
     } else if (sub === 'remove') {
       const u = interaction.options.getUser('user', true);
       await reply(premium.revoke(u.id) ? `تم شيل البريميوم من <@${u.id}>.` : `<@${u.id}> ما عندوش بريميوم أصلًا.`);
