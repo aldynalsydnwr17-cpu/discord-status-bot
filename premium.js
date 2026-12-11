@@ -8,6 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
+const crypto = require('node:crypto');
 
 const FILE = process.env.PREMIUM_FILE || path.join(__dirname, 'premium.json');
 let data = {}; // { [userId]: { until: ms|null, by: string, at: ms } }
@@ -63,6 +64,26 @@ function list() {
     .sort((a, b) => b.at - a.at);
 }
 
+// ── أكواد التفعيل الموقّعة ──
+// الكود مربوط بمعرّف الشخص ومدته، وموقّع بمفتاح سري (PREMIUM_PRIVATE_KEY). التطبيق بيتحقق منه من غير نت أو استضافة.
+function privateKey() {
+  const raw = (process.env.PREMIUM_PRIVATE_KEY || '').trim();
+  if (!raw) return null;
+  return crypto.createPrivateKey({ key: Buffer.from(raw, 'base64'), format: 'der', type: 'pkcs8' });
+}
+
+/** untilMs = وقت الانتهاء بالمللي ثانية، أو null/0 = دائم. بيرجّع null لو المفتاح مش متظبط. */
+function makeCode(id, untilMs) {
+  const key = privateKey();
+  if (!key) return null;
+  const payload = Buffer.alloc(17);
+  payload[0] = 1;
+  payload.writeBigUInt64BE(BigInt(id), 1);
+  payload.writeBigUInt64BE(BigInt(untilMs || 0), 9);
+  const sig = crypto.sign('sha256', payload, key);
+  return 'AURA-' + Buffer.concat([payload, sig]).toString('base64url');
+}
+
 function startServer(port) {
   const server = http.createServer((req, res) => {
     const m = /^\/premium\/(\d{5,25})$/.exec((req.url || '').split('?')[0]);
@@ -81,4 +102,4 @@ function startServer(port) {
   return server;
 }
 
-module.exports = { load, grant, revoke, status, list, startServer };
+module.exports = { load, grant, revoke, status, list, startServer, makeCode };
